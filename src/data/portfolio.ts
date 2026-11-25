@@ -154,11 +154,11 @@ const visibleProjectOrder = [
   'hcp-schematic-to-fetch',
   'kiwidock-ros2-ev-charging-dock',
   'turret-auto-align',
+  'silicon-wafer-robot-power-distribution',
   'cad-turret-build',
   'pillsense',
   'ros2-gnss-nav-demo',
   'fabflow-twin',
-  'kiwibot-hardware-health-monitor',
 ];
 
 const allProjects: ProjectItem[] = [
@@ -374,17 +374,16 @@ const allProjects: ProjectItem[] = [
     },
   },
   {
-    id: 'kiwibot-hardware-health-monitor',
-    name: 'KiwiBot Hardware Health Monitor',
+    id: 'silicon-wafer-robot-power-distribution',
+    name: 'Power Distribution for Silicon Wafer Transport Robot',
     description:
-      'Full-stack robotics diagnostics dashboard for an autonomous mobile EV charging robot, with live telemetry, hardware faults, safety interlocks, and overnight dispatch planning.',
-    stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Recharts', 'Node.js', 'Express', 'A* Planning'],
+      'KiCad power architecture, GPIO IR sensing, and Motor HAT control for an autonomous wafer transport robot.',
+    stack: ['KiCad', 'Raspberry Pi 5', 'GPIO', 'I²C', 'Motor HAT', 'IR Line Tracking'],
     media: {
-      type: 'video',
-      src: '/kiwibot-hardware-health-monitor-web.mp4',
-      alt: 'KiwiBot hardware health monitor robotics diagnostics dashboard preview',
-      poster: '/project-posters/kiwibot-hardware-health-monitor.jpg',
-      previewSrc: '/project-previews/kiwibot-hardware-health-monitor.mp4',
+      type: 'image',
+      src: '/wafer-power-schematic.png',
+      alt: 'KiCad power distribution schematic for the silicon wafer transport robot',
+      fit: 'contain',
     },
   },
   {
@@ -470,6 +469,7 @@ export type ProjectDetail = ProjectItem & {
   summary: string;
   year: string;
   role: string;
+  heroCaption?: string;
   bullets: string[];
   videoUrl?: string;
   videoEmbedUrl?: string;
@@ -485,6 +485,8 @@ export type ProjectDetail = ProjectItem & {
   videos?: Array<{
     title: string;
     src: string;
+    poster?: string;
+    orientation?: 'portrait';
   }>;
   images?: Array<{
     title: string;
@@ -927,66 +929,71 @@ const allProjectDetails: ProjectDetail[] = [
     ],
   },
   {
-    ...projectById('kiwibot-hardware-health-monitor'),
+    ...projectById('silicon-wafer-robot-power-distribution'),
     bullets: [
-      'Simulated robot hardware telemetry, fault states, and charging safety checks.',
-      'Built a diagnostics dashboard with live health and interlock status.',
-      'Added overnight dispatch and path-planning scenarios.',
+      'Designed the system-level KiCad schematic for battery, processing, motor, and sensor power.',
+      'Wrote low-level GPIO firmware to read the seven-channel IR line-tracking array.',
+      'Integrated the Adafruit Motor HAT over I²C to drive four DC motors.',
     ],
-    eyebrow: 'Robotics Diagnostics / EV Charging / Dispatch',
+    eyebrow: 'Power Electronics / Embedded Robotics / KiCad',
     year: '2026',
-    role: 'Full-stack robotics simulation and operations dashboard',
+    role: 'Electrical architecture, GPIO sensor firmware, and motor integration',
     summary:
-      'A robotics diagnostics dashboard for live telemetry, charging safety checks, faults, and overnight dispatch.',
-    heroVideo: '/kiwibot-hardware-health-monitor-web.mp4',
+      'Designed the robot’s KiCad power schematic and integrated GPIO line sensing with four-motor control.',
+    videoUrl: '/wafer-transport-demo.mp4',
+    heroCaption: 'KiCad system-level schematic · separate regulated processing and motor rails',
     highlights: [
       {
-        title: 'Hardware Health Simulation',
+        title: 'Power architecture',
         copy:
-          'Simulates battery voltage, state of charge, DC-DC rail health, current draw, PCB temperature, CAN/I2C status, motor driver readiness, robot state, and charging interlocks.',
+          'Distributed a 7.4 V Li-ion battery across separate regulated supplies for the Raspberry Pi 5 and motors, with common grounding and a fuse provision.',
       },
       {
-        title: 'Fault and Safety Workflow',
+        title: 'IR sensor firmware',
         copy:
-          'Models low battery, overcurrent, thermal fault, CAN heartbeat loss, I2C sensor failure, DC-DC rail sag, and motor driver failure so charging is blocked when safety checks fail.',
+          'Mapped the seven-channel Pololu IR array to Pi GPIO headers and wrote low-level sensor reading for real-time line tracking.',
       },
       {
-        title: 'Overnight Dispatch Planner',
+        title: 'Four-motor drive',
         copy:
-          'Generates EV requests, scores route candidates, plans lane-aware A* paths, and animates the robot through charging, skipped, and missed vehicles under time and battery constraints.',
+          'Integrated an Adafruit Motor HAT over I²C to control four DC motors while keeping motor power separate from the Pi supply.',
       },
     ],
     sections: [
       {
-        title: 'What it simulates',
+        title: 'Why separate rails',
         copy:
-          'The dashboard behaves like a robotics operations console for a mobile EV charging robot. It continuously exposes robot telemetry, charging readiness, safety interlock state, diagnostic events, and active operating scenarios so the system can be inspected like real hardware under test.',
+          'The schematic isolates processing from motor supply fluctuations. It also documents the Pi 5 GPIO and I²C connections, motor outputs, IR array wiring, shared ground, and overcurrent protection provision.',
+      },
+    ],
+    images: [
+      {
+        title: 'Battery enclosure and power wiring',
+        src: '/wafer-battery.webp',
+        alt: 'Wired battery enclosure and power distribution hardware on the workbench',
       },
       {
-        title: 'Backend simulator',
-        copy:
-          'A TypeScript Node.js and Express API maintains the simulator state in memory and exposes endpoints for telemetry, scenario selection, system reset, and fault injection. When a hardware fault is triggered, the robot enters a fault state, diagnostic events are logged, and unsafe charging behavior is prevented.',
+        title: '5 V buck regulator module',
+        src: '/wafer-regulator.webp',
+        alt: 'Compact buck regulator module used for a regulated supply rail',
       },
       {
-        title: 'Frontend diagnostics view',
-        copy:
-          'The React, TypeScript, Vite, TailwindCSS, Lucide, and Recharts frontend includes real-time metric cards, telemetry plots, a charging safety matrix, guided demo mode, pre-flight validation checks, diagnostic log export, and a visual power-path schematic.',
+        title: 'Adafruit Motor HAT on Raspberry Pi 5',
+        src: '/wafer-motor-hat.webp',
+        alt: 'Adafruit four-motor HAT mounted on a Raspberry Pi with GPIO wiring',
       },
       {
-        title: 'Safety validation workflow',
-        copy:
-          'Fault scenarios are designed to mirror embedded validation thinking: rail sag, overcurrent, thermal limits, sensor bus failures, heartbeat loss, and motor driver readiness all feed into a clear pass/fail charging readiness decision instead of remaining isolated metrics.',
-      },
-      {
-        title: 'Path Planner Beta',
-        copy:
-          'The overnight planner generates EV charging requests, estimates energy demand, considers deadlines, robot battery capacity, travel distance, charging time, and return-to-base requirements, then builds an optimized dispatch route through a mapped parking lot.',
+        title: 'Integrating the robot electronics',
+        src: '/wafer-lab.webp',
+        alt: 'Srigan wiring the wafer transport robot electronics at a lab bench',
       },
     ],
     videos: [
       {
-        title: 'KiwiBot diagnostics and dispatch walkthrough',
-        src: '/kiwibot-hardware-health-monitor-web.mp4',
+        title: 'Wafer transport robot bench test',
+        src: '/wafer-transport-demo.mp4',
+        poster: '/wafer-transport-poster.webp',
+        orientation: 'portrait',
       },
     ],
   },

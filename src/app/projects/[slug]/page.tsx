@@ -106,9 +106,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 title={`${project.name} demo video`}
               />
             ) : project.media?.type === 'image' ? (
-              <img alt={project.media.alt} src={project.media.src} />
+              <a aria-label={`Open full-size ${project.name} image`} href={project.media.src} rel="noopener noreferrer" target="_blank">
+                <img alt={project.media.alt} src={project.media.src} />
+              </a>
             ) : null}
-            <figcaption>{project.name} demo</figcaption>
+            <figcaption>{project.heroCaption ?? `${project.name} demo`}</figcaption>
           </figure>
         ) : null}
 
@@ -176,8 +178,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </div>
             <div className="project-case-video-grid">
               {additionalVideos.map((video) => (
-                <figure className="project-case-video" key={video.src}>
-                  <video aria-label={video.title} controls playsInline preload="none" src={video.src} />
+                <figure className={video.orientation === 'portrait' ? 'project-case-video project-case-video-portrait' : 'project-case-video'} key={video.src}>
+                  <video aria-label={video.title} controls playsInline poster={video.poster} preload="none" src={video.src} />
                   <figcaption>{video.title}</figcaption>
                 </figure>
               ))}
