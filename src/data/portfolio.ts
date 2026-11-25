@@ -170,6 +170,10 @@ const allProjects: ProjectItem[] = [
     github: 'https://github.com/praveenachen/PillSense',
     demo: 'https://devpost.com/software/pillsense',
     demoLabel: 'Devpost',
+    award: {
+      shortLabel: 'Apple Engineering Recognition',
+      label: 'Apple Engineering Recognition',
+    },
     media: {
       type: 'video',
       src: '/pillsense-teaser-v3.mp4',

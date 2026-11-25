@@ -51,9 +51,6 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           <p className="project-case-category">{project.eyebrow}</p>
           <h1>{project.name}</h1>
           <p className="project-case-summary">{project.summary}</p>
-          {project.award ? (
-            <p className="project-case-award"><Trophy className="h-4 w-4 shrink-0" />{project.award.label}</p>
-          ) : null}
         </header>
 
         <div className="project-case-meta">
@@ -109,6 +106,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               <a aria-label={`Open full-size ${project.name} image`} href={project.media.src} rel="noopener noreferrer" target="_blank">
                 <img alt={project.media.alt} src={project.media.src} />
               </a>
+            ) : null}
+            {project.award ? (
+              <div className="project-award-banner project-case-award"><Trophy aria-hidden="true" className="h-4 w-4 shrink-0" />{project.award.label}</div>
             ) : null}
             <figcaption>{project.heroCaption ?? `${project.name} demo`}</figcaption>
           </figure>

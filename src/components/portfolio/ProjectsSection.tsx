@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink, Github } from 'lucide-react';
+import { ExternalLink, Github, Trophy } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
@@ -42,17 +42,11 @@ function ProjectMedia({ project, previewActive }: { project: ProjectItem; previe
 
       {project.award ? (
         <div
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center border-r text-[9px] font-bold uppercase tracking-[0.14em] backdrop-blur-xl"
-          style={{
-            borderColor: 'color-mix(in srgb, var(--accent) 55%, var(--line))',
-            background: 'color-mix(in srgb, var(--bg-elevated) 88%, transparent)',
-            color: 'var(--accent)',
-          }}
+          className="project-award-banner pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center gap-2 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.08em]"
           title={project.award.label}
         >
-          <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
-            {project.award.shortLabel}
-          </span>
+          <Trophy aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          <span>{project.award.shortLabel}</span>
         </div>
       ) : null}
     </div>
