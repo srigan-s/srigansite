@@ -152,10 +152,11 @@ const hiddenProjectIds = new Set([
 
 const visibleProjectOrder = [
   'hcp-schematic-to-fetch',
-  'kiwidock-ros2-ev-charging-dock',
+  'wafer-transport-navigation',
   'turret-auto-align',
   'silicon-wafer-robot-power-distribution',
   'cad-turret-build',
+  'kiwidock-ros2-ev-charging-dock',
   'pillsense',
   'ros2-gnss-nav-demo',
   'fabflow-twin',
@@ -272,6 +273,19 @@ const allProjects: ProjectItem[] = [
       alt: 'ROS2 GNSS navigation simulation preview',
       poster: '/project-posters/ros2-gnss-nav-demo.jpg',
       previewSrc: '/project-previews/ros2-gnss-nav-demo.mp4',
+    },
+  },
+  {
+    id: 'wafer-transport-navigation',
+    name: 'Wafer Transport Navigation',
+    description: 'Tape-route planning with Dijkstra, IR line control, QR checkpoints, and MQTT messaging.',
+    stack: ['Python', 'Dijkstra', 'PID Control', 'IR Sensors', 'QR Codes', 'MQTT'],
+    media: {
+      type: 'video',
+      src: '/wafer-navigation-demo.mp4',
+      alt: 'Wafer transport robot and branching black-tape navigation track',
+      poster: '/project-posters/wafer-navigation.jpg',
+      previewSrc: '/project-previews/wafer-navigation.mp4',
     },
   },
   {
@@ -478,6 +492,7 @@ export type ProjectDetail = ProjectItem & {
   videoUrl?: string;
   videoEmbedUrl?: string;
   heroVideo?: string;
+  heroPortrait?: boolean;
   highlights: Array<{
     title: string;
     copy: string;
@@ -512,6 +527,63 @@ export type ProjectDetail = ProjectItem & {
 };
 
 const allProjectDetails: ProjectDetail[] = [
+  {
+    ...projectById('wafer-transport-navigation'),
+    eyebrow: 'Robot Navigation / Route Planning / Line Control',
+    year: '2026',
+    role: 'Navigation planning, control, and system integration',
+    summary: 'Built a graph-based route planner and line-tracking control for a wafer transport robot, with QR checkpoints and MQTT messaging.',
+    heroVideo: '/wafer-navigation-demo.mp4',
+    heroPortrait: true,
+    heroCaption: 'Wafer transport robot on a branching black-tape test track',
+    bullets: [
+      'Mapped the tape network into nodes and weighted edges, then used Dijkstra to select routes.',
+      'Integrated QR-code checkpoints and MQTT messages with the navigation workflow.',
+      'Tuned IR-guided line control; Kalman sensor fusion is a planned extension.',
+    ],
+    highlights: [
+      {
+        title: 'Dijkstra path planning',
+        copy: 'Represented tape segments, intersections, and lane changes as a graph to plan between checkpoints.',
+      },
+      {
+        title: 'QR + MQTT integration',
+        copy: 'Used QR markers for checkpoint identification and MQTT to communicate navigation state.',
+      },
+      {
+        title: 'Later addition: Kalman filtering',
+        copy: 'Designed a future fusion stage for IR and camera tape-edge measurements before PID steering.',
+      },
+    ],
+    sections: [
+      {
+        title: 'Navigation workflow',
+        copy: 'The route graph captures branches and intersection choices. Dijkstra selects a path; line control follows the tape while QR checkpoints provide discrete location cues and MQTT carries state updates.',
+      },
+      {
+        title: 'Planned filtering extension',
+        copy: 'The Kalman diagram proposes fusing IR and camera tape-edge measurements into lateral and heading error estimates. Its stated rates are design targets, not measured performance.',
+      },
+    ],
+    architectureSummary: 'Route-map construction, current control, and a planned sensor-fusion extension.',
+    architectureImages: [
+      {
+        title: 'Tape map generation and graph pruning',
+        src: '/wafer-navigation-map.png',
+        alt: 'Map-generation diagram showing tape-path nodes and edges, discretization, pruning, and lane-switch connections',
+      },
+      {
+        title: 'IR line tracking and PID control diagram',
+        src: '/wafer-navigation-control.png',
+        alt: 'Control loop connecting four IR sensors, edge estimation, PID steering, motor mixing, and the robot',
+      },
+      {
+        title: 'Planned Kalman fusion for tape tracking',
+        src: '/wafer-navigation-kalman.png',
+        alt: 'Proposed Kalman filter combining IR and camera tape-edge measurements for lateral and heading error',
+      },
+    ],
+  },
   {
     ...projectById('pillsense'),
     eyebrow: 'Cal Hacks 13.0 / Embedded Hardware / Agentic AI',

@@ -81,7 +81,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         </div>
 
         {hasHeroMedia ? (
-          <figure className="project-case-feature">
+          <figure className={project.heroPortrait ? 'project-case-feature project-case-feature-portrait' : 'project-case-feature'}>
             {primaryVideo ? (
               <video
                 aria-label={`${project.name} project demo`}

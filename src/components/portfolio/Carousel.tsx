@@ -62,7 +62,7 @@ export function Carousel<T extends { id: string }>({
 
   return (
     <div aria-label={ariaLabel} className="relative" role="region">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between">
         <div className="text-sm muted-copy">
           {String(activeIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
         </div>
@@ -90,7 +90,7 @@ export function Carousel<T extends { id: string }>({
 
       <div
         aria-label={`Swipe or use the arrow keys to browse ${ariaLabel}`}
-        className="carousel-track no-scrollbar relative flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2"
+        className="carousel-track no-scrollbar relative flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2"
         ref={trackRef}
         tabIndex={0}
       >
@@ -110,7 +110,7 @@ export function Carousel<T extends { id: string }>({
         ))}
       </div>
 
-      <div className="mt-5 h-px overflow-hidden" style={{ background: 'var(--line)' }}>
+      <div className="mt-3 h-px overflow-hidden" style={{ background: 'var(--line)' }}>
         <motion.div
           className="h-px"
           animate={{ width: `${((activeIndex + 1) / items.length) * 100}%` }}

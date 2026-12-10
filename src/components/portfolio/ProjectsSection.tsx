@@ -11,7 +11,7 @@ import { SectionReveal } from './SectionReveal';
 
 function ProjectMedia({ project, previewActive }: { project: ProjectItem; previewActive: boolean }) {
   return (
-    <div className="project-media relative h-32 overflow-hidden border-b hairline" style={project.media?.fit === 'contain' ? { background: '#080e2b' } : undefined}>
+    <div className="project-media relative h-28 overflow-hidden border-b hairline" style={project.media?.fit === 'contain' ? { background: '#080e2b' } : undefined}>
       {!project.media ? (
         <div className="h-full w-full" style={{ background: 'var(--bg-muted)' }} />
       ) : (
@@ -77,7 +77,7 @@ function ProjectCard({ project }: { project: ProjectItem }) {
 
   return (
     <article
-      className="panel interactive relative flex h-full min-h-[25rem] flex-col overflow-hidden"
+      className="panel interactive relative flex h-full min-h-[22rem] flex-col overflow-hidden"
       data-cursor="hover"
       onPointerEnter={startPreview}
       onPointerLeave={stopPreview}
@@ -88,11 +88,11 @@ function ProjectCard({ project }: { project: ProjectItem }) {
         href={`/projects/${project.id}`}
       />
       <ProjectMedia previewActive={previewActive} project={project} />
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-4">
         <h3 className="text-xl font-semibold leading-tight">{project.name}</h3>
-        <p className="mt-4 text-sm leading-6 muted-copy">{project.description}</p>
+        <p className="mt-3 text-sm leading-6 muted-copy">{project.description}</p>
 
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {project.stack.map((technology) => (
             <span className="quiet-panel px-2.5 py-1 text-xs muted-copy" key={technology}>
               {technology}
@@ -100,7 +100,7 @@ function ProjectCard({ project }: { project: ProjectItem }) {
           ))}
         </div>
 
-        <div className="pointer-events-none relative z-20 mt-auto flex flex-wrap gap-2 pt-6">
+        <div className="pointer-events-none relative z-20 mt-auto flex flex-wrap gap-2 pt-4">
           <span className="accent-button">Explore</span>
           {project.github ? (
             <a
@@ -137,13 +137,7 @@ export function ProjectsSection() {
     <SectionReveal className="section-shell" id="projects">
       <div className="content-shell">
         <div className="section-heading">
-          <div>
-            <p className="eyebrow">Projects</p>
-            <h2 className="section-title mt-3">Small case studies from robotics, AI, and product work.</h2>
-          </div>
-          <p className="max-w-sm text-sm leading-6 muted-copy">
-            Uniform previews, quiet motion, and only the details worth scanning.
-          </p>
+          <h2 className="section-title">Projects</h2>
         </div>
         <Carousel
           ariaLabel="projects carousel"
