@@ -107,6 +107,10 @@ video:-webkit-full-screen {
     transform-origin: center top;
   }
 
+  [data-skip-intro] .ascii-landing {
+    display: none;
+  }
+
   .ascii-landing {
     --ascii-green: var(--accent);
     --ascii-green-soft: color-mix(in srgb, var(--accent) 72%, var(--text));
@@ -146,10 +150,10 @@ video:-webkit-full-screen {
     position: absolute;
     inset: 0;
     content: '';
-    -webkit-mask-image: url('/silicon-circuit-mask.png');
+    -webkit-mask-image: url('/silicon-circuit-mask.webp');
     -webkit-mask-repeat: repeat;
     -webkit-mask-size: 420px 420px;
-    mask-image: url('/silicon-circuit-mask.png');
+    mask-image: url('/silicon-circuit-mask.webp');
     mask-mode: alpha;
     mask-repeat: repeat;
     mask-size: 420px 420px;
@@ -184,7 +188,13 @@ video:-webkit-full-screen {
     align-items: center;
   }
 
+  @keyframes intro-name {
+    from { opacity: 0; letter-spacing: 0.03em; scale: 0.96; }
+  }
+
   .landing-name-backdrop {
+    letter-spacing: -0.075em;
+    animation: intro-name 1.5s 0.25s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     position: absolute;
     left: 50%;
     top: 48%;
@@ -488,7 +498,12 @@ video:-webkit-full-screen {
     transform: translate(-50%, -50%);
   }
 
+  @keyframes intro-robot {
+    from { opacity: 0; scale: 0.96; }
+  }
+
   .ascii-landing-robot-stage {
+    animation: intro-robot 0.9s 0.18s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     position: relative;
     appearance: none;
     width: 100%;
@@ -506,9 +521,23 @@ video:-webkit-full-screen {
     outline-offset: -0.5rem;
   }
 
+  .landing-robot-poster,
   .ascii-landing-spline {
     position: absolute;
     inset: 0;
+  }
+
+  .landing-robot-poster img {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    max-width: none;
+    width: auto;
+    height: 100%;
+  }
+
+  .landing-robot-poster {
+    transition: opacity 650ms ease;
   }
 
   .ascii-landing-spline {
@@ -627,10 +656,10 @@ video:-webkit-full-screen {
     position: absolute;
     inset: 0;
     content: '';
-    -webkit-mask-image: url('/silicon-circuit-mask.png');
+    -webkit-mask-image: url('/silicon-circuit-mask.webp');
     -webkit-mask-repeat: repeat;
     -webkit-mask-size: 420px 420px;
-    mask-image: url('/silicon-circuit-mask.png');
+    mask-image: url('/silicon-circuit-mask.webp');
     mask-mode: alpha;
     mask-repeat: repeat;
     mask-size: 420px 420px;
@@ -1895,6 +1924,11 @@ video:-webkit-full-screen {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .landing-name-backdrop,
+  .ascii-landing-robot-stage {
+    animation: none;
+  }
+
   .skills-wheel {
     mask-image: none;
   }

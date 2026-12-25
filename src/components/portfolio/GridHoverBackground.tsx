@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { CircuitSignals } from './CircuitSignals';
 
-export function CircuitBackground() {
+export function CircuitBackground({ visible }: { visible: boolean }) {
   useEffect(() => {
     const updateCircuitGlow = (event: PointerEvent) => {
       document.documentElement.style.setProperty('--circuit-x', `${event.clientX}px`);
@@ -13,6 +13,8 @@ export function CircuitBackground() {
     window.addEventListener('pointermove', updateCircuitGlow, { passive: true });
     return () => window.removeEventListener('pointermove', updateCircuitGlow);
   }, []);
+
+  if (!visible) return null;
 
   return (
     <div aria-hidden="true" className="circuit-background">

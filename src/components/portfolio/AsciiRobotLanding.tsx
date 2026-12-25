@@ -1,6 +1,6 @@
 'use client';
 
-import { Application } from '@splinetool/runtime';
+import type { Application } from '@splinetool/runtime';
 import {
   AnimatePresence,
   motion,
@@ -69,6 +69,7 @@ export function AsciiRobotLanding({ onComplete }: AsciiRobotLandingProps) {
   const shouldReduceMotion = useReducedMotion();
   const [robotLoaded, setRobotLoaded] = useState(false);
   const [tapCount, setTapCount] = useState(0);
+  const started = tapCount > 0;
   const splineCanvasRef = useRef<HTMLCanvasElement>(null);
   const completionTimer = useRef<number | null>(null);
   const robotX = useMotionValue(0);
@@ -81,20 +82,23 @@ export function AsciiRobotLanding({ onComplete }: AsciiRobotLandingProps) {
   const smoothRotateY = useSpring(robotRotateY, { stiffness: 80, damping: 22 });
 
   useEffect(() => {
+    if (!started) return;
     const canvas = splineCanvasRef.current;
     if (!canvas) return;
 
     let active = true;
-    const spline = new Application(canvas);
+    let spline: Application | undefined;
     const hideRobot = () => setRobotLoaded(false);
 
-    spline
-      .load(ROBOT_SCENE)
-      .then(() => {
+    import('@splinetool/runtime')
+      .then(async ({ Application }) => {
+        if (!active) return;
+        spline = new Application(canvas);
+        await spline.load(ROBOT_SCENE);
         if (active) setRobotLoaded(true);
       })
-      .catch(() => {
-        if (active) setRobotLoaded(false);
+      .catch((error) => {
+        if (active) console.warn('Could not load the 3D robot; keeping the poster.', error);
       });
 
     canvas.addEventListener('webglcontextlost', hideRobot);
@@ -102,10 +106,10 @@ export function AsciiRobotLanding({ onComplete }: AsciiRobotLandingProps) {
     return () => {
       active = false;
       canvas.removeEventListener('webglcontextlost', hideRobot);
-      spline.dispose();
+      spline?.dispose();
       if (completionTimer.current) window.clearTimeout(completionTimer.current);
     };
-  }, []);
+  }, [started]);
 
   const trackPointer = (event: PointerEvent<HTMLElement>) => {
     if (shouldReduceMotion || event.pointerType === 'touch') return;
@@ -152,15 +156,12 @@ export function AsciiRobotLanding({ onComplete }: AsciiRobotLandingProps) {
       <CircuitSignals />
 
       <div className="ascii-landing-content">
-        <motion.div
+        <div
           aria-hidden="true"
           className="landing-name-backdrop"
-          initial={{ opacity: 0, letterSpacing: '0.03em', scale: 0.96 }}
-          animate={{ opacity: 1, letterSpacing: '-0.075em', scale: 1 }}
-          transition={{ duration: 1.5, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
         >
           {profile.name}
-        </motion.div>
+        </div>
 
         <motion.aside
           aria-live="polite"
@@ -175,7 +176,6 @@ export function AsciiRobotLanding({ onComplete }: AsciiRobotLandingProps) {
           <AnimatePresence mode="wait">
             {tapCount === 0 ? (
               <motion.button
-                aria-label="Discover more about Srigan"
                 className="landing-tap-invite"
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -210,7 +210,7 @@ export function AsciiRobotLanding({ onComplete }: AsciiRobotLandingProps) {
           </AnimatePresence>
         </motion.aside>
 
-        <div aria-label="A few things about Srigan" className="landing-facts">
+        <div role="group" aria-label="A few things about Srigan" className="landing-facts">
           <AnimatePresence>
             {landingFacts.slice(0, Math.min(tapCount, landingFacts.length)).map((fact) => (
               <motion.article
@@ -242,8 +242,6 @@ export function AsciiRobotLanding({ onComplete }: AsciiRobotLandingProps) {
             aria-label={`Tap the robot to discover more. ${tapCount} of 5 taps complete.`}
             className="ascii-landing-robot-stage"
             disabled={tapCount >= 5}
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
             onClick={revealNext}
             style={{
               x: smoothX,
@@ -252,9 +250,12 @@ export function AsciiRobotLanding({ onComplete }: AsciiRobotLandingProps) {
               rotateY: smoothRotateY,
               transformPerspective: 1000,
             }}
-            transition={{ duration: 0.9, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
             type="button"
           >
+            <picture className="landing-robot-poster" aria-hidden="true" style={{ opacity: robotLoaded ? 0 : 1 }}>
+              <source media="(max-width: 767px)" srcSet="/robot-intro-mobile.webp" />
+              <img alt="" fetchPriority="high" src="/robot-intro.webp" />
+            </picture>
             <div className={`ascii-landing-spline${robotLoaded ? ' is-loaded' : ''}`}>
               <canvas aria-hidden="true" ref={splineCanvasRef} />
             </div>
@@ -271,7 +272,7 @@ export function AsciiRobotLanding({ onComplete }: AsciiRobotLandingProps) {
       <span aria-hidden="true" className="ascii-corner ascii-corner-bl">╚═══</span>
       <span aria-hidden="true" className="ascii-corner ascii-corner-br">═══╝</span>
 
-      <div aria-label={`${tapCount} of 5 taps completed`} className="landing-tap-progress">
+      <div role="progressbar" aria-label="Discovery taps" aria-valuenow={tapCount} aria-valuemax={5} className="landing-tap-progress">
         <span>{tapCount}/5</span>
         <div aria-hidden="true">
           {Array.from({ length: 5 }, (_, index) => (

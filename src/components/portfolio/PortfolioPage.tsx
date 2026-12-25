@@ -1,7 +1,8 @@
 'use client';
 
 import { AnimatePresence, MotionConfig } from 'framer-motion';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { AsciiRobotLanding } from './AsciiRobotLanding';
 import { ExperienceSection } from './ExperienceSection';
 import { Footer } from './Footer';
 import { CircuitBackground } from './GridHoverBackground';
@@ -11,9 +12,7 @@ import { ProjectsSection } from './ProjectsSection';
 import { SkillsSection } from './SkillsSection';
 
 const INTRO_SESSION_KEY = 'srigan-portfolio-intro-complete';
-const AsciiRobotLanding = lazy(
-  () => import('./AsciiRobotLanding').then((module) => ({ default: module.AsciiRobotLanding })),
-);
+const sectionLinks = ['#portfolio', '#experience', '#projects', '#skills', '#github'];
 
 export function PortfolioPage() {
   const [revealed, setRevealed] = useState<boolean | null>(null);
@@ -29,7 +28,8 @@ export function PortfolioPage() {
     }
 
     // Section links should open the content directly, including project-page returns.
-    introWasCompleted ||= ['#portfolio', '#experience', '#projects', '#skills', '#github'].includes(window.location.hash);
+    introWasCompleted ||= sectionLinks.includes(window.location.hash);
+    document.documentElement.toggleAttribute('data-skip-intro', introWasCompleted);
 
     setIntroExited(introWasCompleted);
     setRevealed(introWasCompleted);
@@ -65,14 +65,18 @@ export function PortfolioPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="page-shell" id="home">
-        <CircuitBackground />
-        <AnimatePresence onExitComplete={() => setIntroExited(true)}>
-          {revealed === false ? (
-            <Suspense fallback={null}>
-              <AsciiRobotLanding onComplete={revealPortfolio} />
-            </Suspense>
-          ) : null}
-        </AnimatePresence>
+        {/* Hide the exported intro before first paint on return visits and deep links. */}
+        <script dangerouslySetInnerHTML={{ __html: `(() => {
+          let skip = ${JSON.stringify(sectionLinks)}.includes(location.hash);
+          try { skip ||= sessionStorage.getItem('${INTRO_SESSION_KEY}') === 'true'; } catch {}
+          document.documentElement.toggleAttribute('data-skip-intro', skip);
+        })();` }} />
+        <CircuitBackground visible={revealed === true} />
+        {!introExited && (
+          <AnimatePresence onExitComplete={() => setIntroExited(true)}>
+            {!revealed && <AsciiRobotLanding onComplete={revealPortfolio} />}
+          </AnimatePresence>
+        )}
         {revealed === true ? (
           <div className="portfolio-site">
             <Header />
