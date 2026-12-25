@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink, Github, Trophy } from 'lucide-react';
+import { BookOpen, ExternalLink, Github, Trophy } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
@@ -113,6 +113,12 @@ function ProjectCard({ project }: { project: ProjectItem }) {
             >
               <Github className="h-4 w-4" />
               Code
+            </a>
+          ) : null}
+          {project.article ? (
+            <a className="link-button pointer-events-auto" data-cursor="hover" href={project.article}>
+              <BookOpen className="h-4 w-4" />
+              Article
             </a>
           ) : null}
           {project.demo ? (

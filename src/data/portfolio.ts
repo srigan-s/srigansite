@@ -120,6 +120,7 @@ export type ProjectItem = {
   description: string;
   stack: string[];
   github?: string;
+  article?: string;
   demo?: string;
   demoLabel?: string;
   award?: {
@@ -171,8 +172,7 @@ const allProjects: ProjectItem[] = [
       'A 29-motor humanoid faces a 60-foot pitch in MuJoCo. I tested learned aim separately on 512 slow lobs.',
     stack: ['MuJoCo', 'Python', 'C++', 'MPC', 'PPO'],
     github: 'https://github.com/srigan-s/baseball-humanoid-29DOF',
-    demo: 'https://github.com/srigan-s/baseball-humanoid-29DOF/blob/main/docs/ROBOBATTER.md',
-    demoLabel: 'Article',
+    article: '/blog/robobatter/',
     media: {
       type: 'video',
       src: '/robobatter/swing.mp4',

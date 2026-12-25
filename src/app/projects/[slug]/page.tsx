@@ -60,6 +60,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           <p className="project-case-category">{project.eyebrow}</p>
           <h1>{project.name}</h1>
           <p className="project-case-summary">{project.summary}</p>
+          {project.article ? (
+            <a className="accent-button mt-5" data-cursor="hover" href={project.article}>
+              Read the 5-minute article <ArrowRight className="h-4 w-4" />
+            </a>
+          ) : null}
         </header>
 
         <div className="project-case-meta">
