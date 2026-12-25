@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RoboBatter | 60 feet, 450 milliseconds, two hands</title>
+<title>RoboBatter: MPC and PPO for Humanoid Batting in MuJoCo</title>
 <meta name="author" content="Srigan Sivagnanenthirarajah">
 <meta name="description" content="How a simulated Unitree G1 hit a 60-foot practice pitch, why a heavier ball broke its grip, and what PPO changed on 512 unseen slow lobs.">
 <link rel="canonical" href="https://srigan.ca/blog/robobatter/">
 <link rel="icon" href="/robot-favicon.svg">
 <meta property="og:type" content="article">
-<meta property="og:title" content="RoboBatter: 60 feet, 450 milliseconds, two hands">
-<meta property="og:description" content="A two-handed swing in MuJoCo, five video replays, and a test of learned aim on 512 unseen slow lobs.">
+<meta property="og:title" content="RoboBatter: MPC and PPO for Humanoid Batting in MuJoCo">
+<meta property="og:description" content="MPC kept a Unitree G1 balanced through a 60-foot practice pitch. I tested PPO’s aim separately on 512 unseen slow lobs.">
 <meta property="og:url" content="https://srigan.ca/blog/robobatter/">
 <meta property="og:image" content="https://srigan.ca/project-posters/robobatter.jpg">
 <meta property="og:image:alt" content="A simulated Unitree G1 swings a bat, seen from the field and overhead.">
@@ -19,7 +19,8 @@
 *{box-sizing:border-box}body{margin:0;color:#17283b;background:#fff;font:18px/1.68 system-ui,sans-serif}
 main{max-width:920px;margin:auto;padding:2vw 22px 6rem}header{border-top:6px solid #008575;padding:18px 0;color:#006b61;font:700 13px monospace;letter-spacing:.11em}
 h1,h2{line-height:1.1;letter-spacing:-.04em;text-wrap:balance}h1{font-size:clamp(2.35rem,5.3vw,3.7rem);margin:.3em 0 .5em}h2{margin:2em 0 .65em;font-size:1.75rem}
-h1+p+p+p{font:clamp(1.2rem,2.5vw,1.48rem)/1.45 Georgia,serif;color:#254662}a{color:#006c64;text-underline-offset:.15em}
+.goal{font:clamp(1.2rem,2.5vw,1.48rem)/1.45 Georgia,serif;color:#254662}a{color:#006c64;text-underline-offset:.15em}
+h1+p{font-size:1.1em;line-height:1.45;color:#465d70;text-wrap:pretty}
 header{display:flex;justify-content:space-between;gap:1em}header span:last-child{white-space:nowrap}
 img,video{display:block;width:100%;height:auto;border-radius:8px;margin-top:1.55rem}p>em:only-child{display:block;font-size:.87em;line-height:1.5;color:#465d70;border-left:3px solid #008575;padding-left:1em}
 video{background:#101d31}
@@ -39,11 +40,12 @@ th,td{padding:.65em .8em;border-bottom:1px solid #dce7eb;text-align:left}th{back
 <nav><a href="/projects/robobatter/">&larr; RoboBatter project</a></nav>
 <article>
 <header><span>MUJOCO &nbsp; / &nbsp; UNITREE G1</span><span>5 MIN READ</span></header>
-<h1 id="robobatter-60-feet-450-milliseconds-two-hands">RoboBatter: 60 feet, 450&nbsp;milliseconds, two hands</h1>
+<h1 id="robobatter-60-feet-450-milliseconds-two-hands">RoboBatter: MPC and PPO for Humanoid Batting in MuJoCo</h1>
+<p>MPC kept a Unitree G1 balanced through a 60-foot practice pitch. I tested PPO’s aim separately on 512 unseen slow lobs.</p>
 <p><video controls playsinline muted loop preload="none" aria-label="A simulated Unitree G1 hits a 20 g practice ball launched from 60 feet away. Field, overhead and full-lane cameras show the same swing." width="1440" height="1000" poster="/robobatter/swing.jpg" src="/robobatter/swing.mp4">A simulated Unitree G1 hits a 20 g practice ball launched from 60 feet away. Field, overhead and full-lane cameras show the same swing.</video></p>
 <p><em>The G1 turns the bat through 190°, sends a <strong>20 g practice ball</strong>
 8.87 m upfield and recovers without stepping. Launch speed: <strong>90.9 mph</strong>.</em></p>
-<p><strong>Goal:</strong> Get a simulated Unitree G1 to hit a pitch with both hands,
+<p class="goal"><strong>Goal:</strong> Get a simulated Unitree G1 to hit a pitch with both hands,
 keep its footing and steer the return down the middle. The full swing
 above uses no network. I tested learned aim separately with a heavier
 ball and a shorter swing.</p>
@@ -55,7 +57,7 @@ at the cost of 17 fewer controlled returns overall.</p>
 <p><a href="/robobatter/pitch-setup.png"><img alt="Side views of the 18.288 m machine pitch and a 1.2 m training lob, with separate horizontal scales and a shared height scale." loading="lazy" width="1700" height="612" src="/robobatter/pitch-setup.png" /></a></p>
 <p><em>Different horizontal scales, same gravity. Neither flight includes
 drag or spin forces.</em></p>
-<p>The machine releases the ball 60 feet from home plate at 1.80 m.
+<p>The machine releases the ball 60 feet from home plate at 1.80 m. It reaches the plate in 450 ms.
 In the learning experiment, a <strong>145 g baseball</strong> starts 1.2 m away.
 I varied speed, height, sideways drift, bat mass and grip friction.
 Each controller got the same pitch and camera noise.</p>

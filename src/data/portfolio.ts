@@ -167,9 +167,9 @@ const visibleProjectOrder = [
 const allProjects: ProjectItem[] = [
   {
     id: 'robobatter',
-    name: 'RoboBatter',
+    name: 'RoboBatter: MPC and PPO for Humanoid Batting in MuJoCo',
     description:
-      'A 29-motor humanoid faces a 60-foot pitch in MuJoCo. I tested learned aim separately on 512 slow lobs.',
+      'A Unitree G1 hits a 60-foot practice pitch. I tested learned aim separately on 512 unseen slow lobs.',
     stack: ['MuJoCo', 'Python', 'C++', 'MPC', 'PPO'],
     github: 'https://github.com/srigan-s/baseball-humanoid-29DOF',
     article: '/blog/robobatter/',
@@ -551,7 +551,7 @@ const allProjectDetails: ProjectDetail[] = [
     eyebrow: 'Humanoid control / Reinforcement learning',
     year: '2026',
     role: 'Simulation, whole-body control and policy training',
-    summary: 'I built a two-handed swing for a simulated Unitree G1. It returned a 90.9 mph practice ball without stepping. On slower lobs, I taught it to aim down the middle.',
+    summary: 'MPC kept a Unitree G1 balanced through a 60-foot practice pitch. I tested PPO’s aim separately on 512 unseen slow lobs.',
     heroPoster: '/robobatter/swing.jpg',
     heroCaption: '60 ft · 90.9 mph · 20 g practice ball. Three views of one model-based swing, with slow motion at impact. No neural network drives this demo.',
     bullets: [

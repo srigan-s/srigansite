@@ -2306,6 +2306,13 @@ video:-webkit-full-screen {
   grid-column: 1 / -1;
 }
 
+[data-project="robobatter"] .project-case-intro h1 {
+  font-size: clamp(1.875rem, 7.8vw, 3.5rem);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
 [data-project="robobatter"] .project-case-feature {
   grid-row: 3;
   margin: 0 0 1.75rem;
@@ -2328,7 +2335,7 @@ video:-webkit-full-screen {
   }
 
   [data-project="robobatter"] .project-case-intro h1 {
-    font-size: clamp(3.75rem, 6.2vw, 4.75rem);
+    font-size: clamp(2.25rem, 3.6vw, 2.875rem);
   }
 
   [data-project="robobatter"] .project-case-feature {
