@@ -172,7 +172,7 @@ const allProjects: ProjectItem[] = [
       'A Unitree G1 hits a 60-foot practice pitch. I tested learned aim separately on 512 unseen slow lobs.',
     stack: ['MuJoCo', 'Python', 'C++', 'MPC', 'PPO'],
     github: 'https://github.com/srigan-s/baseball-humanoid-29DOF',
-    article: '/blog/robobatter/',
+    article: 'https://medium.com/@srigan.siva/robobatter-mpc-and-ppo-for-humanoid-batting-in-mujoco-791b7f77839b',
     media: {
       type: 'video',
       src: '/robobatter/swing.mp4',
