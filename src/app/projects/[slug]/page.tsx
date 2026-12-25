@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ExternalLink, Github, Play, Trophy } from 'lucide-react';
 import { projectDetails, projects } from '@/data/portfolio';
 import { ThemeToggle } from '@/components/portfolio/ThemeToggle';
+import { RoboBatterStudy } from '@/components/portfolio/RoboBatterStudy';
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -18,9 +19,17 @@ export async function generateMetadata({ params }: ProjectPageProps) {
 
   if (!project) return { title: 'Project not found' };
 
+  const title = `${project.name} | Srigan Sivagnanenthirarajah`;
+  const description = project.summary;
+  if (project.id !== 'robobatter') return { title, description };
+
+  const url = 'https://srigan.ca/projects/robobatter/';
+  const images = [{ url: 'https://srigan.ca/project-posters/robobatter.jpg', alt: project.media?.alt }];
   return {
-    title: `${project.name} | Srigan Sivagnanenthirarajah`,
-    description: project.summary,
+    title, description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, images },
+    twitter: { card: 'summary_large_image', title, description, images },
   };
 }
 
@@ -33,12 +42,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const nextProject = projects[(index + 1) % projects.length];
   const primaryVideo = project.heroVideo ?? (project.media?.type === 'video' ? project.media.src : undefined);
   const additionalVideos = project.videos?.filter((video) => video.src !== primaryVideo) ?? [];
-  const poster = project.media?.poster ?? (project.media?.type === 'image' ? project.media.src : undefined);
+  const poster = project.heroPoster ?? project.media?.poster ?? (project.media?.type === 'image' ? project.media.src : undefined);
   const hasHeroMedia = Boolean(primaryVideo || project.videoEmbedUrl || project.media?.type === 'image');
 
   return (
     <main className="project-case page-shell">
-      <div className="content-shell">
+      <div className="content-shell" data-project={project.id}>
         <div className="project-case-topbar">
           <Link className="link-button" data-cursor="hover" href="/#projects">
             <ArrowLeft className="h-4 w-4" /> Back to projects
@@ -113,6 +122,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <figcaption>{project.heroCaption ?? `${project.name} demo`}</figcaption>
           </figure>
         ) : null}
+
+        {project.id === 'robobatter' ? <RoboBatterStudy /> : null}
 
         {project.highlights.length ? (
           <section className="project-case-section" aria-labelledby="project-highlights">

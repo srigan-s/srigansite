@@ -64,6 +64,7 @@ function ProjectCard({ project }: { project: ProjectItem }) {
   const startPreview = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
     if (!project.media?.previewSrc) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (previewTimer.current !== null || previewActive) return;
 
     previewTimer.current = window.setTimeout(() => setPreviewActive(true), 220);

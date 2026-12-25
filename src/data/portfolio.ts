@@ -151,6 +151,7 @@ const hiddenProjectIds = new Set([
 ]);
 
 const visibleProjectOrder = [
+  'robobatter',
   'hcp-schematic-to-fetch',
   'wafer-transport-navigation',
   'turret-auto-align',
@@ -163,6 +164,23 @@ const visibleProjectOrder = [
 ];
 
 const allProjects: ProjectItem[] = [
+  {
+    id: 'robobatter',
+    name: 'RoboBatter',
+    description:
+      'A 29-motor humanoid faces a 60-foot pitch in MuJoCo. I tested learned aim separately on 512 slow lobs.',
+    stack: ['MuJoCo', 'Python', 'C++', 'MPC', 'PPO'],
+    github: 'https://github.com/srigan-s/baseball-humanoid-29DOF',
+    demo: 'https://github.com/srigan-s/baseball-humanoid-29DOF/blob/main/docs/ROBOBATTER.md',
+    demoLabel: 'Article',
+    media: {
+      type: 'video',
+      src: '/robobatter/swing.mp4',
+      alt: 'A simulated Unitree G1 swings a bat, seen from the field and overhead',
+      poster: '/project-posters/robobatter.jpg',
+      previewSrc: '/project-previews/robobatter.mp4',
+    },
+  },
   {
     id: 'pillsense',
     name: 'PillSense',
@@ -492,6 +510,7 @@ export type ProjectDetail = ProjectItem & {
   videoUrl?: string;
   videoEmbedUrl?: string;
   heroVideo?: string;
+  heroPoster?: string;
   heroPortrait?: boolean;
   highlights: Array<{
     title: string;
@@ -527,6 +546,34 @@ export type ProjectDetail = ProjectItem & {
 };
 
 const allProjectDetails: ProjectDetail[] = [
+  {
+    ...projectById('robobatter'),
+    eyebrow: 'Humanoid control / Reinforcement learning',
+    year: '2026',
+    role: 'Simulation, whole-body control and policy training',
+    summary: 'I built a two-handed swing for a simulated Unitree G1. It returned a 90.9 mph practice ball without stepping. On slower lobs, I taught it to aim down the middle.',
+    heroPoster: '/robobatter/swing.jpg',
+    heroCaption: '60 ft · 90.9 mph · 20 g practice ball. Three views of one model-based swing, with slow motion at impact. No neural network drives this demo.',
+    bullets: [
+      'Built a 100 Hz torque controller for a floating-base humanoid with two friction grippers.',
+      'Compared learned and rule-based aiming on 512 held-out slow lobs.',
+    ],
+    highlights: [],
+    sections: [
+      {
+        title: 'What the robot knows',
+        copy: 'A ballistic Kalman filter predicts the crossing from noisy 3D samples every 10 ms. An error-state extended Kalman filter combines IMU, encoder and foot contact data for the original residual policy. The later aim policy uses only the ball forecast. The torque controller reads simulated robot state.',
+      },
+      {
+        title: 'What the policy can change',
+        copy: 'The first network adjusted five swing parameters but matched MPC on exactly 107 of 128 lobs. I shortened the windup to 260 ms and the stroke to 500 ms, then gave the new actor one choice at commitment: −8, 0 or +8 mm. It cannot override a declined swing or bypass the feasibility check.',
+      },
+      {
+        title: 'How I trained and scored it',
+        copy: 'I simulated each feasible choice on a bank of 1,024 training lobs. Each of three PPO runs sampled 32,768 decisions, receiving only the chosen reward. Training speeds were 1.18–1.32 m/s horizontally. The 512 test lobs were outside that range. Each policy faced the same camera noise, missing frames, grip friction and bat mass for each pitch.',
+      },
+    ],
+  },
   {
     ...projectById('wafer-transport-navigation'),
     eyebrow: 'Robot Navigation / Route Planning / Line Control',

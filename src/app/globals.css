@@ -2263,6 +2263,110 @@ video:-webkit-full-screen {
   color: var(--accent);
 }
 
+[data-project="robobatter"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-project="robobatter"] > * {
+  grid-column: 1 / -1;
+}
+
+[data-project="robobatter"] .project-case-feature {
+  grid-row: 3;
+  margin: 0 0 1.75rem;
+  align-self: center;
+}
+
+[data-project="robobatter"] .project-case-feature video {
+  aspect-ratio: 1440 / 1000;
+}
+
+@media (min-width: 960px) {
+  [data-project="robobatter"] {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    column-gap: 2.5rem;
+  }
+
+  [data-project="robobatter"] .project-case-intro {
+    grid-column: 1;
+    align-self: center;
+  }
+
+  [data-project="robobatter"] .project-case-intro h1 {
+    font-size: clamp(3.75rem, 6.2vw, 4.75rem);
+  }
+
+  [data-project="robobatter"] .project-case-feature {
+    grid-area: 2 / 2;
+    margin-block: 2.5rem;
+  }
+}
+
+.batting-study section {
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.batting-study .project-case-video video {
+  aspect-ratio: 1200 / 628;
+}
+
+.batting-study .project-case-image a {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1200 / 628;
+  background: white;
+}
+
+.batting-study .project-case-image img {
+  height: auto;
+}
+
+.batting-scores {
+  width: 100%;
+  margin-bottom: 1.25rem;
+  text-align: left;
+  font-size: clamp(0.75rem, 1.5vw, 0.95rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.batting-scores caption {
+  text-align: left;
+  padding-bottom: 1rem;
+  color: var(--text-soft);
+}
+
+.batting-scores th, .batting-scores td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.9rem 0;
+}
+
+.batting-scores tr > :not(:first-child) {
+  width: 35%;
+  padding-left: clamp(0.5rem, 3vw, 2rem);
+}
+
+.batting-scores td div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.batting-scores td div > span {
+  flex: 1;
+  background: var(--line);
+}
+
+.batting-scores td span span {
+  display: block;
+  height: 0.55rem;
+  background: var(--accent);
+}
+
+.batting-scores td:last-child span span {
+  background: var(--text-soft);
+}
+
 @media (max-width: 767px) {
   .project-case {
     padding-block: 1rem 4rem;
