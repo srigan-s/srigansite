@@ -155,9 +155,9 @@ const hiddenProjectIds = new Set([
 
 const visibleProjectOrder = [
   'robobatter',
-  'fabflow-plc-cell',
   'hcp-schematic-to-fetch',
   'wafer-transport-navigation',
+  'fabflow-plc-cell',
   'turret-auto-align',
   'silicon-wafer-robot-power-distribution',
   'cad-turret-build',
