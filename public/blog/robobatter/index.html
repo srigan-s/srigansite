@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoboBatter: MPC and PPO for Humanoid Batting in MuJoCo</title>
+<meta name="author" content="Srigan Sivagnanenthirarajah">
+<meta name="description" content="How a simulated Unitree G1 hit a 60-foot practice pitch, why a heavier ball broke its grip, and what PPO changed on 512 unseen slow lobs.">
+<link rel="canonical" href="https://srigan.ca/blog/robobatter/">
+<link rel="icon" href="/robot-favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RoboBatter: MPC and PPO for Humanoid Batting in MuJoCo">
+<meta property="og:description" content="MPC kept a Unitree G1 balanced through a 60-foot practice pitch. I tested PPO’s aim separately on 512 unseen slow lobs.">
+<meta property="og:url" content="https://srigan.ca/blog/robobatter/">
+<meta property="og:image" content="https://srigan.ca/project-posters/robobatter.jpg">
+<meta property="og:image:alt" content="A simulated Unitree G1 swings a bat, seen from the field and overhead.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#17283b;background:#fff;font:18px/1.68 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:2vw 22px 6rem}header{border-top:6px solid #008575;padding:18px 0;color:#006b61;font:700 13px monospace;letter-spacing:.11em}
+h1,h2{line-height:1.1;letter-spacing:-.04em;text-wrap:balance}h1{font-size:clamp(2.35rem,5.3vw,3.7rem);margin:.3em 0 .5em}h2{margin:2em 0 .65em;font-size:1.75rem}
+.goal{font:clamp(1.2rem,2.5vw,1.48rem)/1.45 Georgia,serif;color:#254662}a{color:#006c64;text-underline-offset:.15em}
+h1+p{font-size:1.1em;line-height:1.45;color:#465d70;text-wrap:pretty}
+header{display:flex;justify-content:space-between;gap:1em}header span:last-child{white-space:nowrap}
+img,video{display:block;width:100%;height:auto;border-radius:8px;margin-top:1.55rem}p>em:only-child{display:block;font-size:.87em;line-height:1.5;color:#465d70;border-left:3px solid #008575;padding-left:1em}
+video{background:#101d31}
+p{max-width:75ch}p:has(img),p:has(video),h1+p{max-width:none}
+a:has(img){display:block;cursor:zoom-in}
+nav,footer{font-size:.88em;font-weight:600;padding-block:1em}
+footer{border-top:1px solid #dce7eb;margin-top:2em}
+table{display:block;overflow-x:auto;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.88em}
+th,td{padding:.65em .8em;border-bottom:1px solid #dce7eb;text-align:left}th{background:#eaf6f4;color:#005e57}
+@media(max-width:600px){body{font-size:16px}main{padding-inline:16px}th,td{padding:.55em}table{font-size:.86em}header{font-size:11px}h2{font-size:1.55rem}}
+@media(max-width:420px){h1{font-size:9.6vw}}
+@media print{nav,footer{display:none}img,table,video{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/projects/robobatter/">&larr; RoboBatter project</a></nav>
+<article>
+<header><span>MUJOCO &nbsp; / &nbsp; UNITREE G1</span><span>5 MIN READ</span></header>
+<h1 id="robobatter-60-feet-450-milliseconds-two-hands">RoboBatter: MPC and PPO for Humanoid Batting in MuJoCo</h1>
+<p>MPC kept a Unitree G1 balanced through a 60-foot practice pitch. I tested PPO’s aim separately on 512 unseen slow lobs.</p>
+<p><video controls playsinline muted loop preload="none" aria-label="A simulated Unitree G1 hits a 20 g practice ball launched from 60 feet away. Field, overhead and full-lane cameras show the same swing." width="1440" height="1000" poster="/robobatter/swing.jpg" src="/robobatter/swing.mp4">A simulated Unitree G1 hits a 20 g practice ball launched from 60 feet away. Field, overhead and full-lane cameras show the same swing.</video></p>
+<p><em>The G1 turns the bat through 190°, sends a <strong>20 g practice ball</strong>
+8.87 m upfield and recovers without stepping. Launch speed: <strong>90.9 mph</strong>.</em></p>
+<p class="goal"><strong>Goal:</strong> Get a simulated Unitree G1 to hit a pitch with both hands,
+keep its footing and steer the return down the middle. The full swing
+above uses no network. I tested learned aim separately with a heavier
+ball and a shorter swing.</p>
+<p>On <strong>512 unseen slow lobs</strong>, the first PPO aim policy hit <strong>96.5%</strong>
+and returned <strong>94.3%</strong> under control. It landed <strong>212 within 5 cm</strong>
+of center versus <strong>138</strong> for fixed aim. That's 74 extra centered shots
+at the cost of 17 fewer controlled returns overall.</p>
+<h2 id="two-setups-in-mujoco">Two setups in MuJoCo</h2>
+<p><a href="/robobatter/pitch-setup.png"><img alt="Side views of the 18.288 m machine pitch and a 1.2 m training lob, with separate horizontal scales and a shared height scale." loading="lazy" width="1700" height="612" src="/robobatter/pitch-setup.png" /></a></p>
+<p><em>Different horizontal scales, same gravity. Neither flight includes
+drag or spin forces.</em></p>
+<p>The machine releases the ball 60 feet from home plate at 1.80 m. It reaches the plate in 450 ms.
+In the learning experiment, a <strong>145 g baseball</strong> starts 1.2 m away.
+I varied speed, height, sideways drift, bat mass and grip friction.
+Each controller got the same pitch and camera noise.</p>
+<h2 id="the-60-foot-swing-same-timing-different-load">The 60-foot swing: same timing, different load</h2>
+<p>The G1 is already turning when the machine fires. The hips turn through
+center 96 ms before the torso. The barrel drops from 1.55 m to 0.99 m,
+then rises in the follow-through.</p>
+<p>At 40.64 m/s the ball moves farther than its radius in one millisecond.
+To resolve the collision, MuJoCo takes <strong>10-microsecond steps</strong>.</p>
+<p><a href="/robobatter/impact-loads.png"><img alt="Left and right grip forces for the 20 g and 145 g balls. The heavier ball unloads the right gripper 80 microseconds after impact." loading="lazy" width="1906" height="623" src="/robobatter/impact-loads.png" /></a></p>
+<p><em>The left hand still squeezes with 703 N when the right reads zero.</em></p>
+<p>The <a href="https://github.com/srigan-s/baseball-humanoid-29DOF/blob/main/docs/experiments/robobatter/at-bat-regulation.json">145 g baseball</a> carries
+7.25 times the momentum of the <a href="https://github.com/srigan-s/baseball-humanoid-29DOF/blob/main/docs/experiments/robobatter/at-bat.json">practice ball</a>.
+Both met the barrel at the same instant. The heavier ball triggered a
+grip stop <strong>80 microseconds later</strong>. The light ball landed fair in
+eight repeats with different camera noise.</p>
+<h2 id="how-do-you-know-the-robot-is-holding-the-bat">How do you know the robot is holding the bat?</h2>
+<p><video controls playsinline muted loop preload="none" aria-label="Close-up of the grippers releasing the free bat alongside a full-body view" width="1200" height="628" poster="/robobatter/grip-release.jpg" src="/robobatter/grip-release.mp4">Close-up of the grippers releasing the free bat alongside a full-body view</video></p>
+<p><em>Open both hands. The 0.90 kg bat drops 44.3 cm in 300 ms.
+Free fall predicts 44.1 cm.</em></p>
+<p>Spring-loaded pads on two custom grippers hold the bat by friction.
+An inverse kinematics solver coordinates 14 arm joints to keep the
+hands 13 cm apart. Neither wrist is welded to the handle.</p>
+<p>The pelvis is free, too. Every 10 ms a <a href="https://github.com/srigan-s/baseball-humanoid-29DOF/blob/main/docs/math/M4.md">whole-body quadratic
+program</a> solves for accelerations, <strong>29 motor torques</strong> and
+forces at eight foot corners under friction and motor limits. Only the
+torques go to the robot. Model predictive control (MPC) looks 0.8 seconds
+ahead to plan how to shift pressure between the feet without stepping.</p>
+<p>Before batting, I checked C++ against Python and <a href="https://github.com/srigan-s/baseball-humanoid-29DOF/blob/main/docs/BENCHMARKS.md#m14-cpu-revalidation">reran 440 control
+trials</a>. On unseen pushes, a
+disturbance observer beat the network trained to imitate it.</p>
+<h2 id="two-filters-two-questions">Two filters, two questions</h2>
+<p><strong>Where will the ball be?</strong> A ballistic Kalman filter updates position
+and velocity from noisy 3D observations every 10 ms. After 200 ms, its
+crossing forecast shifted the opening swing by <strong>0.712 ms</strong> out of an
+allowed 4 ms.</p>
+<p><strong>Where is the robot?</strong> A contact-aided <a href="https://github.com/srigan-s/baseball-humanoid-29DOF/blob/main/docs/math/eskf.md">error-state extended Kalman
+filter (EKF)</a> combines gyroscope and accelerometer readings
+with joint encoders. A planted foot gives it a reference to correct drift.
+The original policy used that estimate. The aim policy uses only the
+ball tracker. The torque controller reads simulator robot state.</p>
+<p>On one lob, a noisy estimate prompted a 12 mm sideways reach that lifted
+a corner of the left foot. Aiming at the point in the uncertainty range
+nearest the centerline cut that reach to 2 mm.</p>
+<p><video controls playsinline muted loop preload="none" aria-label="The repaired slow-lob swing from two angles, with contact at 0.964 seconds" width="900" height="430" poster="/robobatter/stroke.jpg" src="/robobatter/stroke.mp4">The repaired slow-lob swing from two angles, with contact at 0.964 seconds</video></p>
+<p><a href="/robobatter/support.png"><img alt="Normal load on each foot from windup through recovery on that same lob" loading="lazy" width="1440" height="544" src="/robobatter/support.png" /></a></p>
+<p><em>Total force can hide a lifted edge, so the controller checks each corner.</em></p>
+<h2 id="four-controllers-128-unseen-pitches">Four controllers, 128 unseen pitches</h2>
+<p>My original <strong>proximal policy optimization (PPO)</strong> network used 94
+sensor features at 140 ms to adjust timing, reach, angle, duration and
+waist rotation. After a tee test and 28 training lobs, it asked for
+almost identical corrections. It couldn't override a declined swing.</p>
+<p>I counted a return only if the robot hit forward, landed the ball in
+the target, kept both grips, avoided safety stops and settled back in
+its ready pose for 100 ms.</p>
+<p><a href="/robobatter/scorecard.png"><img alt="Each column represents the same pitch across four controllers, sorted by speed. Grip losses cluster on slower lobs and declines on faster ones." loading="lazy" width="1676" height="562" src="/robobatter/scorecard.png" /></a></p>
+<p>Prediction raised controlled returns from <strong>92 with fixed timing to 112</strong>. Adding MPC
+and extra body targets cost five returns when a foot corner lifted.
+With or without PPO, the robot returned the same <strong>107</strong> pitches.</p>
+<p><video controls playsinline muted loop preload="none" aria-label="Fixed timing and MPC with PPO both send the same slow pitch into the target. Only the fixed swing loses grip." width="1200" height="628" poster="/robobatter/paired-contact.jpg" src="/robobatter/paired-contact.mp4">Fixed timing and MPC with PPO both send the same slow pitch into the target. Only the fixed swing loses grip.</video></p>
+<p><em>An <a href="https://github.com/srigan-s/baseball-humanoid-29DOF/blob/main/docs/experiments/robobatter/trials.json">earlier test pitch</a>, slowed to
+1/20 speed. Both shots land fair. Watch the left force bar hit zero.</em></p>
+<p><a href="/robobatter/landings.png"><img alt="First landings after active hits. Crosses show grip failures, including many inside the shaded target." loading="lazy" width="1906" height="750" src="/robobatter/landings.png" /></a></p>
+<p><strong>29 of the 36 lost grips still put the ball in the target.</strong> A camera
+pointed downfield would have counted them as successes.</p>
+<h2 id="what-if-ppo-just-picks-where-to-aim">What if PPO just picks where to aim?</h2>
+<p>I shortened the windup to 260 ms and the stroke to 500 ms, keeping MPC
+but removing extra barrel, waist and leg targets. On the new 512-pitch
+test, those changes alone raised controlled returns from <strong>446 to 473</strong>.</p>
+<p>At commitment the actor reads predicted sideways position, velocity
+and uncertainty. It picks <strong>−8, 0 or +8 mm</strong>. The critic estimates
+reward: one point at center, zero at the 25 cm edge and −1 for failure.
+PPO favors choices that beat that estimate but clips the incentive for
+large updates. The planner still checks every choice.</p>
+<p><video controls playsinline muted loop preload="none" aria-label="Fixed center and PPO on seed 42003. Both hit at 1.029 seconds. PPO moves the aim 8 mm and lands the ball just 1.8 mm from center." width="1200" height="628" poster="/robobatter/aim-pair.jpg" src="/robobatter/aim-pair.mp4">Fixed center and PPO on seed 42003. Both hit at 1.029 seconds. PPO moves the aim 8 mm and lands the ball just 1.8 mm from center.</video></p>
+<p><em>Same pitch, same contact time. Shifting the aim 8 mm changed the first
+landing from 50.7 mm off center to 1.8 mm. The green strip is 10 cm wide.</em></p>
+<p>Of <strong>1,024 training lobs</strong>, 1,023 allowed a swing. I simulated each aim
+and trained three policies on 32,768 replay draws apiece. Each saw only
+its chosen reward. The <strong>512 test lobs</strong> fell outside the training
+range of 1.18–1.32 m/s horizontally.</p>
+<table>
+<thead>
+<tr>
+<th>PPO aim (seed 210)</th>
+<th style="text-align: right;">Training</th>
+<th style="text-align: right;">Unseen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Active barrel hit</td>
+<td style="text-align: right;">98.0%</td>
+<td style="text-align: right;">96.5%</td>
+</tr>
+<tr>
+<td>Controlled return</td>
+<td style="text-align: right;">96.9%</td>
+<td style="text-align: right;">94.3%</td>
+</tr>
+<tr>
+<td>Controlled and within 5 cm</td>
+<td style="text-align: right;">42.6%</td>
+<td style="text-align: right;">41.4%</td>
+</tr>
+<tr>
+<td>Aim split (−8 / 0 / +8 mm)</td>
+<td style="text-align: right;">37 / 28 / 35%</td>
+<td style="text-align: right;">34 / 29 / 37%</td>
+</tr>
+<tr>
+<td>Median sideways error on controlled returns</td>
+<td style="text-align: right;">56.7 mm</td>
+<td style="text-align: right;">57.7 mm</td>
+</tr>
+</tbody>
+</table>
+<p><a href="/robobatter/aim-results.png"><img alt="Eight controllers on the same 512 pitches. Fixed center returns 500 but centers 138. PPO centers 206 to 216 and returns 481 to 483." loading="lazy" width="1700" height="782" src="/robobatter/aim-results.png" /></a></p>
+<p><em>Dark green counts centered returns. Totals include all controlled
+returns. The three PPO runs share the same test pitches.</em></p>
+<p><strong>How much did learning add?</strong> Simply picking the aim nearest the
+forecast centered <strong>196</strong> shots. PPO centered <strong>206–216</strong>. Against
+fixed center, the first policy cut median error from <strong>88.6 to 57.5 mm</strong>
+on the 480 pitches both returned. But it also lost foot contact 24 times
+versus six. I'd pick fixed center for consistency and PPO for placement.</p>
+<p>Neither solves the biggest problem in the opening swing: keeping both
+hands loaded when a 145 g baseball arrives at 90.9 mph.</p>
+<p><a href="https://github.com/srigan-s/baseball-humanoid-29DOF/blob/main/docs/ROBOBATTER_TECHNICAL.md">Technical notes and reproduction</a> ·
+<a href="https://github.com/srigan-s/baseball-humanoid-29DOF/blob/main/docs/experiments/robobatter/aim-512.json">512-pitch aim study</a> ·
+<a href="https://github.com/srigan-s/baseball-humanoid-29DOF/blob/main/docs/experiments/robobatter/study-128.json">128-pitch comparison</a> ·
+<a href="https://pioneerhumanoid.ca/blog/badminton-bimanual-rl/">Evaluation inspiration: Pioneer's badminton study</a></p>
+</article>
+<footer>By <a href="/">Srigan Sivagnanenthirarajah</a> &middot; <a href="/#projects">All projects</a></footer>
+</main>
+</body>
+</html>

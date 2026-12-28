@@ -9,28 +9,20 @@ const Experience = () => {
 
   const experiences = [
     {
+      title: 'Founding Robotics Engineering Intern',
+      company: 'MicroAlchemy',
+      location: 'Waterloo (In-Person)',
+      description: 'Designed the wafer-transport robot end to end, including power schematics and sensor hardware, and implemented its robotics software.',
+      skills: ['Power Schematics', 'Sensor Board Design', 'ROS2', 'Gazebo', 'Rust', 'Python', 'C++', 'PID Control'],
+      image: '/microalchemy.png',
+    },
+    {
       title: 'Robotics Engineering Intern',
       company: 'Wiz Robotics',
       location: 'Toronto (In-Person)',
       description: 'Worked across IoT software, hardware-software integration, and AI perception for robotics systems.',
-      skills: ['Sensor Evaluation', 'OpenCV', 'TensorFlow', 'Embedded IoT', 'Microcontrollers'],
+      skills: ['Sensor Evaluation', 'OpenCV', 'TensorFlow', 'Embedded IoT', 'Microcontrollers', 'PID Control', 'Power Schematics'],
       image: '/wizrobotics.webp',
-    },
-    {
-      title: 'Software Engineer Intern',
-      company: 'Baycrest Hospital',
-      location: 'Toronto (Remote)',
-      description: 'Built full-stack web experiences for Daisy’s Journey with a focus on usability and production readiness.',
-      skills: ['React.js', 'MongoDB', 'TypeScript', 'Node.js', 'SQL'],
-      image: '/bay.png',
-    },
-    {
-      title: 'Founding AI Software Engineer',
-      company: 'MiniAI',
-      location: 'Toronto (In-Person)',
-      description: 'Led the product direction and engineering behind an educational AI web platform for young learners.',
-      skills: ['React.js', 'Node.js', 'MongoDB', 'C#', 'C++'],
-      image: '/miniAi.png',
     },
     {
       title: 'Firmware Engineering Lead',
@@ -41,12 +33,20 @@ const Experience = () => {
       image: '/firstcube.jpg',
     },
     {
-      title: 'Electrical Engineer',
+      title: 'Robotics Engineer',
       company: 'WATonomous',
       location: 'Waterloo (In-Person)',
-      description: 'Developed and validated windshield wiper control hardware with a focus on wiring and power efficiency.',
-      skills: ['PCB Design', 'Circuit Testing', 'Soldering', 'Oscilloscope'],
+      description: 'Contributed to MuJoCo bimanual reinforcement learning with PPO, EKF estimation, and 50 Hz joint control. Validated motor-control firmware and debugged actuator interfaces with oscilloscopes and logic analysis.',
+      skills: ['MuJoCo', 'PPO', 'EKF', 'Motor Control', 'Oscilloscope', 'Logic Analyzer'],
       image: '/wato.jpeg',
+    },
+    {
+      title: 'Software Engineer Intern',
+      company: 'Baycrest Hospital',
+      location: 'Toronto (Remote)',
+      description: 'Used a brain-computer interface (BCI) to bring brain-signal input into PyTorch-based research simulations.',
+      skills: ['BCI', 'PyTorch', 'Python', 'Research Simulations'],
+      image: '/bay.png',
     },
     {
       title: 'Student Researcher',
@@ -142,7 +142,9 @@ const Experience = () => {
                       <img
                         src={experience.image}
                         alt={experience.company}
-                        className="h-80 w-full object-cover transition-transform duration-1000 hover:scale-105 lg:h-full"
+                        className={experience.company === 'FIRST Robotics'
+                          ? 'h-80 w-full bg-white object-contain lg:h-full'
+                          : 'h-80 w-full object-cover transition-transform duration-1000 hover:scale-105 lg:h-full'}
                       />
                     </div>
 
