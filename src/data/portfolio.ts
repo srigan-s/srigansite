@@ -153,6 +153,7 @@ const hiddenProjectIds = new Set([
 
 const visibleProjectOrder = [
   'robobatter',
+  'fabflow-plc-cell',
   'hcp-schematic-to-fetch',
   'wafer-transport-navigation',
   'turret-auto-align',
@@ -165,6 +166,21 @@ const visibleProjectOrder = [
 ];
 
 const allProjects: ProjectItem[] = [
+  {
+    id: 'fabflow-plc-cell',
+    name: 'FabFlow: PLC Inspection and Sorting Cell',
+    description:
+      'Compiled Structured Text runs a simulated cell that photographs each part, rejects crooked ones and sorts the rest.',
+    stack: ['Structured Text', 'Ladder', 'C++', 'Python', 'FreeCAD', 'KiCad'],
+    github: 'https://github.com/srigan-s/fabflow-plc-cell',
+    media: {
+      type: 'video',
+      src: '/fabflow-plc-cell/film.mp4',
+      alt: 'FreeCAD model of the FabFlow cell with sorted parts in three bins and a red waste bin',
+      poster: '/project-posters/fabflow-plc-cell.jpg',
+      previewSrc: '/project-previews/fabflow-plc-cell.mp4',
+    },
+  },
   {
     id: 'robobatter',
     name: 'RoboBatter: MPC and PPO for Humanoid Batting in MuJoCo',
@@ -546,6 +562,89 @@ export type ProjectDetail = ProjectItem & {
 };
 
 const allProjectDetails: ProjectDetail[] = [
+  {
+    ...projectById('fabflow-plc-cell'),
+    bullets: [
+      'Wrote the inspection and sorting sequence in IEC 61131-3 Structured Text and Ladder.',
+      'Built the simulated plant, C++ vision, operator screens, CAD and electrical schematic around it.',
+      'Ran 10,000 simulated parts through the compiled PLC code with none lost or aborted.',
+    ],
+    eyebrow: 'PLC controls / Machine vision / Virtual commissioning',
+    year: '2026',
+    role: 'PLC logic, simulation, vision, CAD, electrical design and testing',
+    summary:
+      'An automated cell that checks each part with a camera, bins the bad ones and sorts the good ones. Real PLC code makes every decision. The machine around it is simulated.',
+    heroVideo: '/fabflow-plc-cell/film.mp4',
+    heroPoster: '/project-posters/fabflow-plc-cell.jpg',
+    heroCaption:
+      'The FreeCAD model replays traces from compiled PLC code, then the film covers the engineering. Playback is sped up in places. Music: “Voltaic” by Kevin MacLeod (incompetech.com), edited, CC BY 4.0.',
+    highlights: [
+      {
+        title: 'The PLC decides',
+        copy: '21 states control clamping, inspection, routing and sorting. Each move waits for sensor feedback before the next one starts.',
+      },
+      {
+        title: 'It fails predictably',
+        copy: 'If the camera drops out, the belt stops and the red light comes on. An operator must clear the part, reset and press Start again.',
+      },
+      {
+        title: '10,000 parts, none lost',
+        copy: '5,000 good parts passed and 5,000 bad parts were rejected in an offline run of the compiled PLC code.',
+      },
+    ],
+    architectureImages: [{
+      title: 'KiCad schematic: 12 inputs and 11 outputs, each labelled with its cable, terminal and PLC tag',
+      src: '/fabflow-plc-cell/schematic.webp',
+      alt: 'FabFlow electrical schematic with power domains, remote inputs and outputs, and PLC register addresses',
+    }],
+    images: [
+      {
+        title: 'Camera fault: belt off, red light on',
+        src: '/fabflow-plc-cell/fault.webp',
+        alt: 'FreeCAD view of the cell stopped by a camera fault, with live PLC tag values on the camera, belt and red light',
+      },
+      {
+        title: 'Photo results must match the current part',
+        src: '/fabflow-plc-cell/code.webp',
+        alt: 'Structured Text inspection handshake beside the session, request, carrier and reply time checks',
+      },
+      {
+        title: 'The 21-state sequence',
+        src: '/fabflow-plc-cell/sequence.webp',
+        alt: 'Grid of the 21 PLC states with the active path highlighted',
+      },
+    ],
+    sections: [
+      {
+        title: 'PLC and communications',
+        copy: '895 lines of Structured Text plus a Ladder start permissive. The code runs offline through the MATIEC compiler for tests, and on OpenPLC Runtime v4 over Modbus TCP for the live cell. OPC UA and MQTT publish the data, and PostgreSQL stores the history.',
+      },
+      {
+        title: 'Inspection',
+        copy: 'C++20 with OpenCV and ZXing reads the part code and measures its angle from generated images. A tilt over 5° is a reject. The PLC also refuses late results and any that belong to another session, request or part.',
+      },
+      {
+        title: 'Robot and drives',
+        copy: 'An optional six-axis arm in MuJoCo replaces the pushers and placed 9 of 9 parts in simulation. Separate drive studies cover a 10 kHz motor current loop in C++ and CAN encoder firmware in C, both run on a computer rather than a board.',
+      },
+      {
+        title: 'Testing',
+        copy: '97 commissioning cases cover normal runs, faults, recovery and restarts. Every push to GitHub also runs more than 200 automated tests, plus a build and smoke test of the ARM64 image.',
+      },
+      {
+        title: 'What is still open',
+        copy: 'Nothing here has run on physical hardware. The long live-controller run has not passed yet because of watchdog trips on my laptop, and the CODESYS import is untested. The interlocks are simulated and are not a certified safety system.',
+      },
+    ],
+    code: {
+      label: 'Matching a photo to the part in front of the camera',
+      snippet: `Matched := Tx.CurrentState = WaitForResult AND Tx.Pending AND Rx.DI_InspectionDone
+    AND Rx.ResultSessionID = Tx.ControllerSessionID
+    AND Rx.ResultRequestID = Tx.InspectionRequestID
+    AND Rx.ResultCarrierID = Tx.ActiveCarrierID
+    AND Rx.NowMs - SentAt < Rx.TimeoutMs;`,
+    },
+  },
   {
     ...projectById('robobatter'),
     eyebrow: 'Humanoid control / Reinforcement learning',
