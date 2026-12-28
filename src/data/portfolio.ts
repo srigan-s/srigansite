@@ -149,6 +149,8 @@ const hiddenProjectIds = new Set([
   'recruitercall-ai',
   'miniai-web-app',
   'arduino-beatsync',
+  'ros2-gnss-nav-demo',
+  'fabflow-twin',
 ]);
 
 const visibleProjectOrder = [
@@ -159,10 +161,8 @@ const visibleProjectOrder = [
   'turret-auto-align',
   'silicon-wafer-robot-power-distribution',
   'cad-turret-build',
-  'kiwidock-ros2-ev-charging-dock',
   'pillsense',
-  'ros2-gnss-nav-demo',
-  'fabflow-twin',
+  'kiwidock-ros2-ev-charging-dock',
 ];
 
 const allProjects: ProjectItem[] = [
